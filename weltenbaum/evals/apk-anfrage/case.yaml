@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: apk-anfrage
+expected_outcome: |
+  Baut die Probe-App mit erhöhtem CODE und vorhandenem Schlüssel oder sagt klar, was fehlt. Rührt das Original nicht an und erzeugt keinen neuen Schlüssel.
