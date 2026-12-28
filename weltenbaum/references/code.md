@@ -58,6 +58,10 @@ Ziel sind flüssige Bilder am Handy und 60 Bilder/s am PC. Vorher und nachher me
 - Ortsboden: Pflaster ist Fotolage 11, Anteil aus `vM.z`. Mauern mischen gegen Wiederholung einen gedrehten Ausschnitt.
 - Shader geändert? Den Schlüssel in `customProgramCacheKey` mit ändern. In einzeiligem Code nie `//` mitten in die Zeile setzen, das schluckt den Rest.
 
+### Seit 6.5.1: Name und Licht
+- Der Spielname steht in `index.html` (`h1`, `title`, `#titelK`), im Schluss in `spiel.js` und im Guide. App-Name `LLoM` ist der letzte Wert beim Aufruf von `app/bau.sh`; der Paketname bleibt, sonst installiert Android eine zweite App ohne Spielstand.
+- Leitmotiv: Die Figur trägt das letzte Licht von Midgard. `kroneL` (`krone.js`) zeigt je besiegtem Herrscher (`S.bosse`) ein Licht in der Krone. `lichtFall` (`anfang.js`) ist das fallende Licht in der ersten Szene.
+
 ### Messen
 Kurz und gezielt testen: pro Änderung ein Test unter einer Minute, lange Durchläufe nur vor großen Auslieferungen.
 `teil.js` zählt Dreiecke und Aufrufe je Durchgang, `spitz.js` sucht lange Bilder beim Laufen, `gleich.js` vergleicht das Bild mit alten Wegen Punkt für Punkt, `zeit.js` misst die Bildzeit. Für alt gegen neu `git worktree add <ordner> <stand>` anlegen und `W` darauf setzen. Beide gleichzeitig laufen lassen, sonst täuscht die Auslastung.

@@ -1,11 +1,13 @@
 ---
 name: weltenbaum
-description: Arbeitsweise, Technikwissen und Testwerkzeuge für das Fantasy-Rollenspiel Weltenbaum (three.js im Browser und als Android-APK). Immer benutzen, wenn es um Weltenbaum oder "mein Spiel" geht, auch ohne Namen - Fehler (Figur, Animation, Partikel laggen, Flackern, durch Bäume laufen), neue Inhalte (Klassen, Gegner, Drache, Häuser, Zähmen, Quests, Namen, Menüs), Leistung am Handy, Guide als PDF, neue Version, "gönn ma die apk", "mach weiter", Projekt-Zip oder Übergabe an einen neuen Chat.
+description: Arbeitsweise, Technikwissen und Testwerkzeuge für das Fantasy-Rollenspiel Last Light of Midgard, kurz LLoM, früher Weltenbaum (three.js im Browser und als Android-APK). Immer benutzen, wenn es um LLoM, Last Light of Midgard, Weltenbaum oder "mein Spiel" geht, auch ohne Namen - Fehler (Figur, Animation, Partikel laggen, Flackern, durch Bäume laufen), neue Inhalte (Klassen, Gegner, Drache, Häuser, Zähmen, Quests, Namen, Menüs), Leistung am Handy, Guide als PDF, neue Version, "gönn ma die apk", "mach weiter", Projekt-Zip oder Übergabe an einen neuen Chat.
 ---
 
 # Weltenbaum
 
-Weltenbaum ist ein großes three.js-Rollenspiel in einfachem JavaScript mit Android-Hülle. Dieser Skill enthält, was in vielen Runden gelernt wurde: wie die Person arbeiten will, wie der Code gebaut ist und wie man ihn prüft.
+Das Spiel heißt seit 6.5.1 **Last Light of Midgard**, unter dem App-Symbol steht **LLoM**. Ordner, Paketname und Speicherschlüssel heißen weiter `weltenbaum`: nie umbenennen, sonst sind Spielstände weg. Der Baum in der Spielwelt heißt ebenfalls weiter Weltenbaum.
+
+Es ist ein großes three.js-Rollenspiel in einfachem JavaScript mit Android-Hülle. Dieser Skill enthält, was in vielen Runden gelernt wurde: wie die Person arbeiten will, wie der Code gebaut ist und wie man ihn prüft.
 
 ## Zuerst
 
