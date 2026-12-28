@@ -40,3 +40,13 @@ Klassische Skripte ohne Module und ohne Build-Schritt. Alle teilen sich einen gl
 
 ## Leistung
 Ziel sind flüssige Bilder am Handy und 60 Bilder/s am PC. Vorher und nachher messen: Bildzeit, Zeichenaufrufe, Dreiecke, Speicher, Ladezeit. Bewährt: Instanzen statt Einzelobjekte, Fernstufen, Mengen nach `S.opt.qual`, schwere Arbeit über mehrere Bilder verteilen (Generatoren mit `yield`), keine neuen Objekte pro Bild, vor genauen Tests grob nach Entfernung aussortieren.
+
+### Was seit 6.3 schon eingebaut ist
+- **Sonnenschatten in zwei Lagen** (`licht.js`, `SCH`): Landschaft und Gebäude liegen in einer gemerkten Schattenkarte, nur Figuren kommen jedes Bild neu dazu. `SCH.neu = true` erzwingt einen Neubau, `SCH.aus` schaltet zum Vergleichen ab. Gilt nicht in Innenräumen (`HEIM.innen`), weil dort `scn` eine andere Szene ist.
+- **Sichtprüfung je Instanz** (`tempo.js`, `SICHT`): Nur sichtbare Bäume, Felsen und Gebäudeteile gehen an die Grafikkarte, nahe zuerst. Sammlungen mit eigenen Attributen je Instanz (Blüten, Kraut) sind ausgenommen, sonst vertauschen sich Sorten.
+- **Gras in Feldern** (`landschaft.js`, `grasZeig`): 16×16 Felder, nur sichtbare Halme werden hochgeladen.
+- **Shader im Hintergrund** (`main.js`, `vorbau`): Nie eine Gruppe mit Platzhalter-Material an `ren.compile` geben. three.js liefert dann für alle folgenden Shader niedrige Genauigkeit. Kein `compileAsync` für Figuren, die gleich wieder verschwinden: es fragt später nach einem gelöschten Programm und stürzt ab.
+- **Geländenetze nie auf `ax = NaN` setzen**, nur weil sich die Grafikstufe ändert: Das rechnet alles in einem Bild neu (130 ms).
+
+### Messen
+`teil.js` zählt Dreiecke und Aufrufe je Durchgang, `spitz.js` sucht lange Bilder beim Laufen, `gleich.js` vergleicht das Bild mit alten Wegen Punkt für Punkt, `zeit.js` misst die Bildzeit. Für alt gegen neu `git worktree add <ordner> <stand>` anlegen und `W` darauf setzen. Beide gleichzeitig laufen lassen, sonst täuscht die Auslastung.
