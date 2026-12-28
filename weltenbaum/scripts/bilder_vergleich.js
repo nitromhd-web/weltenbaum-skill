@@ -1,0 +1,6 @@
+// node b.js <ordner> <teil 1|2|3>: feste Vergleichsbilder
+const {los}=require('./start.js');(async()=>{const [,,o,teil]=process.argv;require('fs').mkdirSync(o,{recursive:true});const k=await los('pc',['krieger','schmied',null],24);
+await k.f(()=>{S.erT=1e9;S.opt.fest=1;lgStufe(+(2),1);ren.setPixelRatio(1);window.hin=(x,z,yaw,pit,zeit)=>{S.x=x;S.z=z;S.y=hoehe(x,z);S.zeit=zeit;KAM.yaw=yaw;KAM.pit=pit;S.ry=yaw+Math.PI;leerM();P.inv=1e9;wetter.art='klar';wetter.t=1e9;S.hp=maxHp()};window.ruhe=()=>{leerM();KAM.px=0;$('#gross').classList.remove('an')}});
+const T={1:[['hang',797,-5998632,3.9,.14,.36],['wald',1015,-5998900,2.8,.16,.45]],2:[['stadt',null,0,.5,.12,.42],['dorf',null,0,2.6,.2,.7]],3:[['r1',1],['r2',2]],4:[['r4',4],['r5',5],['nacht',0]]}[teil];
+for(const t of T){await k.f(t=>{if(t.length>2&&t[1]!==null)hin(...t.slice(1));else{const r=t[1]||0,q=HAUPT[r];hin(q.x+(t[3]?22:85),q.z+(t[3]?26:75),t[3]??.86,t[4]??.14,t[5]??(t[0]==='nacht'?.9:.4))}},t).catch(e=>console.log(t[0],e.message.slice(0,200)));
+await k.lauf(40);await k.f(()=>{ruhe();__takt(2,33)});await k.shot(o+'/'+t[0]+'.jpg')}console.log(k.fehler());await k.ende()})().catch(e=>{console.log('TOT',e.stack.slice(0,500));process.exit(1)});

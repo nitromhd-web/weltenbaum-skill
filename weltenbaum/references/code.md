@@ -48,5 +48,16 @@ Ziel sind flüssige Bilder am Handy und 60 Bilder/s am PC. Vorher und nachher me
 - **Shader im Hintergrund** (`main.js`, `vorbau`): Nie eine Gruppe mit Platzhalter-Material an `ren.compile` geben. three.js liefert dann für alle folgenden Shader niedrige Genauigkeit. Kein `compileAsync` für Figuren, die gleich wieder verschwinden: es fragt später nach einem gelöschten Programm und stürzt ab.
 - **Geländenetze nie auf `ax = NaN` setzen**, nur weil sich die Grafikstufe ändert: Das rechnet alles in einem Bild neu (130 ms).
 
+### Seit 6.4: Spielfluss und Kamera
+- **`fluss.js` (`FLUSS`)**: `UI.gross` geht durch eine Warteschlange, kleine Meldungen werden zu `UI.toast`. Dazu Siegeskarte mit Medaille (`S.med`, `S.medZ`), Hilfe nach Niederlagen (`S.vers`), „Als Nächstes“. Die Uhr läuft über `FLUSS.takt(dt)` mit der Spielzeit. Nie `setTimeout` und echte Zeit mischen: Tests im Zeitraffer bleiben sonst stehen.
+- **`kamera.js` (`BLICK`)**: `S.opt.blick` 0 Schulter, 1 klassisch; `KAM.d < 2.2` heißt durch die Augen. Beim Blick durch die Augen blendet ein Uniform je Material (`userData.nahW`, Attribut `aA`) den eigenen Rumpf aus, Mitspieler nicht. Kamera immer auch am Hang und in hohem Gras prüfen.
+- Pflanzen auf der Sichtlinie lösen sich über `gKd`/`gKo` auf (`BAUM_FREI` in `landschaft.js`).
+
+### Seit 6.5: Bild
+- Farbstimmung sitzt an zwei Stellen: `FILM` (`grafik.js`, alle Stufen) und `STIMM` (`szene.js`, Himmel je Reich). Schärfe und Randabdunklung stehen in `PP.ende`, nur ab Stufe 2.
+- Ortsboden: Pflaster ist Fotolage 11, Anteil aus `vM.z`. Mauern mischen gegen Wiederholung einen gedrehten Ausschnitt.
+- Shader geändert? Den Schlüssel in `customProgramCacheKey` mit ändern. In einzeiligem Code nie `//` mitten in die Zeile setzen, das schluckt den Rest.
+
 ### Messen
+Kurz und gezielt testen: pro Änderung ein Test unter einer Minute, lange Durchläufe nur vor großen Auslieferungen.
 `teil.js` zählt Dreiecke und Aufrufe je Durchgang, `spitz.js` sucht lange Bilder beim Laufen, `gleich.js` vergleicht das Bild mit alten Wegen Punkt für Punkt, `zeit.js` misst die Bildzeit. Für alt gegen neu `git worktree add <ordner> <stand>` anlegen und `W` darauf setzen. Beide gleichzeitig laufen lassen, sonst täuscht die Auslastung.
