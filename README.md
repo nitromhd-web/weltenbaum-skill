@@ -1,6 +1,6 @@
 # Last Light of Midgard (LLoM): Skill
 
-Ein Skill für Claude: Arbeitsweise, Technikwissen und Testwerkzeuge für das three.js-Rollenspiel **Weltenbaum** (Browser und Android). Das Spiel selbst ist nicht enthalten.
+Ein Skill für Claude: Arbeitsweise, Technikwissen und Testwerkzeuge für das three.js-Rollenspiel **Last Light of Midgard** (früher Weltenbaum) (Browser und Android). Das Spiel selbst ist nicht enthalten.
 
 ## Installieren
 
