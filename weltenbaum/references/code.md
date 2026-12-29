@@ -62,6 +62,21 @@ Ziel sind flüssige Bilder am Handy und 60 Bilder/s am PC. Vorher und nachher me
 - Der Spielname steht in `index.html` (`h1`, `title`, `#titelK`), im Schluss in `spiel.js` und im Guide. App-Name `LLoM` ist der letzte Wert beim Aufruf von `app/bau.sh`; der Paketname bleibt, sonst installiert Android eine zweite App ohne Spielstand.
 - Leitmotiv: Die Figur trägt das letzte Licht von Midgard. `kroneL` (`krone.js`) zeigt je besiegtem Herrscher (`S.bosse`) ein Licht in der Krone. `lichtFall` (`anfang.js`) ist das fallende Licht in der ersten Szene.
 
+### Seit 6.7: Karten, Licht, Übergänge, Wurzeln
+- **Karten**: `skills.js` hält Daten (`KNEU`, `KFARBE`, `KLASSE_B`), `kartenkraft.js` (`KK`) die Wirkung. Der Kartentext entsteht aus den Angaben. Karten und Äste behalten ihre Nummer, neue nur hinten anhängen, sonst kippen Spielstände.
+- **Übergänge** (`grafik.js`): `uSaum/SAUM_V/SAUM_P/SAUM_F` ziehen die Bodenfarbe an stehenden Dingen hoch, `GR.fuss` sagt dem Boden, wo Bäume und Felsen stehen. Bei flachen Dingen die Deckung senken, sonst werden sie ganz grün.
+- **Licht**: `uWolk/WOLK_F` sind Wolkenschatten, `PP.auge` passt die Belichtung an. Nachts muss es dunkel bleiben (`be.js`-Messung: Wald am Tag etwa .06, Nacht etwa .02).
+- **Wurzeln** (`wurzeln.js`, `WURZ`): `strang` baut den Querschnitt als Hülle mehrerer verdrehter Adern. `WURZ.stoff` nimmt die nahtlosen Fotolagen Rinde, Moos und Holz. Die Bilder `rinde_*` gehören zu den Baummodellen und lassen sich **nicht** kacheln, das gibt Ringe. `vColor.r > 1.6` heißt Bruchholz.
+- **Bruch** (`drache.js`, `BRUCH`): Stücke landen liegend, weil Drehachse und Winkel vorher feststehen. Bruchkanten brauchen viele schmale Fasern, wenige große Dreiecke sehen nach Pappe aus.
+- Eigene Uniform-Namen vor dem Einbau suchen: `gFa`, `gT` und `gFe` sind vergeben. Doppelte Namen fallen erst beim Übersetzen des Shaders auf.
+- Haltung der Figur: `haltung()` in `figuren.js` (Blick, Neigung, Landung). Töne treten bei offenem Menü zurück (`lautWirkt` in `klang.js`).
+
 ### Messen
 Kurz und gezielt testen: pro Änderung ein Test unter einer Minute, lange Durchläufe nur vor großen Auslieferungen.
 `teil.js` zählt Dreiecke und Aufrufe je Durchgang, `spitz.js` sucht lange Bilder beim Laufen, `gleich.js` vergleicht das Bild mit alten Wegen Punkt für Punkt, `zeit.js` misst die Bildzeit. Für alt gegen neu `git worktree add <ordner> <stand>` anlegen und `W` darauf setzen. Beide gleichzeitig laufen lassen, sonst täuscht die Auslastung.
+
+## Minispiele und Weltenbaum-Menü
+- Regeln in `minispiele.js`, `mini2.js`, `taten.js`; gemalt wird in `minikunst.js` (`MK.anziehen(name, mal, tap)`). `MK.stoff` holt Foto-Oberflächen mit Relief, `MK.stueck` und `RK.freigestellt` machen aus jedem 3D-Modell ein freigestelltes Bild, `MK.grund` puffert den Hintergrund.
+- Kein `ctx.filter`: Safari kann das nicht. Flache Formen lehnt der Nutzer ab, immer echte Modelle und Fotos nehmen.
+- Zeichenfläche erst messen, wenn der Text darüber steht, sonst werden Kreise zu Eiern.
+- `iphone/bau.py <ziel>` baut die iPhone-Fassung, geprüft mit `iphone/test/webkit.js`.
