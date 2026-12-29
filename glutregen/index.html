@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>Glutregen</title>
+<meta name="claude:search" content="Glutregen ist ein eigenes Cyberpunk-Spiel in Ich-Sicht für Handy und PC. In dieser Grafikprobe läuft man nachts durch die verregnete Hafenstadt Morrhafen mit Kanälen, Hochbahn, Leuchtschildern und spiegelnden Straßen. Dunkler Look in Bernstein, Korallenrot, Blau und Violett.">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:#07080d;color:#f1e6d6;font-family:"Avenir Next Condensed","Roboto Condensed","Arial Narrow",Arial,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+#bild{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#knauf{position:fixed;left:-62px;top:-62px;width:124px;height:124px;border:1.5px solid #ffb46866;border-radius:50%;pointer-events:none}#knauf i{position:absolute;left:38px;top:38px;width:48px;height:48px;border-radius:50%;background:#ffb46844}
+#oben{position:fixed;left:max(16px,env(safe-area-inset-left));right:max(16px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:center;opacity:0;pointer-events:none;transition:opacity .8s}
+#ort{font-size:17px;font-weight:600;border-left:3px solid #ff6a4d;padding-left:10px;text-shadow:0 1px 6px #000}
+button{font:inherit;color:inherit;cursor:pointer}#stufe{pointer-events:auto;min-height:44px;padding:0 14px;background:#0b0d14b0;border:1px solid #ffffff2e;border-radius:4px;font-size:15px}
+#titel{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:max(28px,7vh) max(28px,6vw);background:linear-gradient(to top,#07080dee,#07080d55 55%,transparent);transition:opacity .7s}
+h1{margin:0;font-size:clamp(54px,13vw,132px);line-height:.88;font-weight:800;letter-spacing:-.02em;color:#ffb468}#titel p{margin:16px 0 24px;max-width:34ch;font-size:18px;line-height:1.4}
+#los{min-height:54px;padding:0 30px;background:#ff6a4d;color:#14090a;border:0;border-radius:4px;font-size:20px;font-weight:700}
+.spielt #titel{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .7s,visibility 0s .7s}.spielt #oben{opacity:1}
+@media(max-height:430px){h1{font-size:64px}#titel p{margin:8px 0 14px;font-size:16px}}
+</style></head><body>
+<canvas id="bild"></canvas><div id="knauf" hidden><i></i></div>
+<div id="oben"><div id="ort"></div><button id="stufe"></button></div>
+<div id="titel"><h1>Glutregen</h1><p>Morrhafen, Nachtschicht. Links ziehen zum Laufen, rechts ziehen zum Umsehen. Am PC: WASD und Maus ziehen.</p><button id="los">Rausgehen</button></div>
+<script type="module" src="/src/main.js"></script></body></html>

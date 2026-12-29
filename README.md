@@ -13,3 +13,7 @@ Ein Skill für Claude: Arbeitsweise, Technikwissen und Testwerkzeuge für das th
 - `weltenbaum/references/`: Karte des Codes, bekannte Fallen, Prüfen und Ausliefern
 - `weltenbaum/scripts/`: Browsertests und Bildwerkzeuge (Node mit Playwright, Python mit Pillow)
 - `weltenbaum/evals/`: Beispielaufgaben zum Prüfen des Skills
+
+## Weiteres Projekt
+
+- `glutregen/`: eigenes Cyberpunk-Spiel für den Browser, unabhängig vom Skill
