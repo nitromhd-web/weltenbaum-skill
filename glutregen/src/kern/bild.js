@@ -29,13 +29,13 @@ export class Bild {
     U.uAufl.value.set(w, h); U.uReflAn.value = st.refl ? 1 : 0; U.uFein.value = st.fein;
   }
   lauf(m, ziel) { this.netz.material = m; this.ren.setRenderTarget(ziel); this.ren.render(this.sz, this.kam); }
-  zeichne(scn, kam, nurOben, zeit) {
+  zeichne(scn, kam, nurOben, zeit, hand) {
     const { ren } = this;
     if (this.st.refl) { // Welt an y=0 gespiegelt: das Ergebnis liegt schon passend im Bildraum
       nurOben.forEach((o) => { o.merk = o.visible; o.visible = false; }); scn.scale.y = -1; U.uSpiegel.value = -1; U.uRefl.value = null; ren.setRenderTarget(this.refl); ren.render(scn, kam);
       scn.scale.y = 1; U.uSpiegel.value = 1; nurOben.forEach((o) => { o.visible = o.merk; }); U.uRefl.value = this.refl.texture;
     }
-    ren.setRenderTarget(this.haupt); ren.render(scn, kam);
+    ren.setRenderTarget(this.haupt); ren.render(scn, kam); if (hand?.gr.visible) { ren.autoClear = false; ren.clearDepth(); ren.render(hand.scn, hand.kam); ren.autoClear = true; }
     let q = this.haupt; this.g.forEach(([x, y], i) => {
       const e = i ? this.weich : this.hell; e.uniforms.t.value = q.texture; e.uniforms.px.value.set(1 / q.width, 1 / q.height); if (i) e.uniforms.r.value.set(.7, .7); this.lauf(e, x);
       const w = this.weich.uniforms; w.px.value.set(1 / x.width, 1 / x.height); w.t.value = x.texture; w.r.value.set(1, 0); this.lauf(this.weich, y); w.t.value = y.texture; w.r.value.set(0, 1); this.lauf(this.weich, x); q = x; });

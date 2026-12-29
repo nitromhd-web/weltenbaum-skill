@@ -5,13 +5,13 @@ import { BLOCK, STRASSE, WASSER, BRUECKE, V, istKanal, istBahn } from './plan.js
 import { TYP } from './stoffe.js';
 import { uvBreit, uvHoch, FARBEN } from './schilder.js';
 
-const lin = (h) => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
+export const lin = (h) => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 const SF = FARBEN.map(lin);
 const KISTEN = ['#5c2c22', '#26344f', '#6e4a26', '#44474f', '#4a2c40', '#645f56', '#2b2f38'].map(lin);
 const WAND = [['#57524c', '#45464c', '#63584a'], ['#4d4a4d', '#5c4f45', '#3e4049', '#66594c'], ['#2c313c', '#363b46', '#2a2b33'], ['#3f3a38', '#4a4038', '#33343a']].map((a) => a.map(lin));
 const METALL = lin('#3a3d43'), DUNKEL = lin('#1b1d22'), BETON = lin('#5b5955');
 
-class Bau {
+export class Bau {
   constructor() { this.p = []; this.n = []; this.u = []; this.f = []; this.d = []; this.i = []; }
   quad(a, b, c, d, n, uv, f, dat) { // a unten links, b unten rechts, c oben rechts, d oben links (von außen gesehen)
     const o = this.p.length / 3; this.p.push(...a, ...b, ...c, ...d);
@@ -122,6 +122,8 @@ function haus(b, g, h, r) {
   }
 }
 
+export const kameraOrt = (p) => { const h = p.haeuser[0]; return h && h.x0 === STRASSE && h.z0 === STRASSE && hash(p.cx, p.cz, 700) < .7 ? [STRASSE - .6, 4.6, STRASSE + 1] : null; };
+
 export function baueBlock(plan) {
   const { cx, cz, v } = plan, b = new Bau(), g = new Bau(), r = (i, j, k = 0) => hash(cx * 31 + k, cz, i, j);
   for (const h of plan.haeuser) haus(b, g, h, r);
@@ -130,10 +132,11 @@ export function baueBlock(plan) {
   const L = lin('#ffb468'), laterne = (x, z, ax, az) => {
     b.kiste(x - .07, 0, z - .07, x + .07, 6.3, z + .07, TYP.METALL, DUNKEL); b.kiste(x - .16, 0, z - .16, x + .16, .7, z + .16, TYP.METALL, METALL);
     const ex = x + ax * 1.3, ez = z + az * 1.3; b.kiste(Math.min(x, ex) - .05, 6.2, Math.min(z, ez) - .05, Math.max(x, ex) + .05, 6.32, Math.max(z, ez) + .05, TYP.METALL, DUNKEL);
-    const w = az ? .16 : .42, d = az ? .42 : .16; b.kiste(ex - w, 6.1, ez - d, ex + w, 6.2, ez + d, TYP.LICHT, L, 0, 4.2);
+    const w = az ? .16 : .42, d = az ? .42 : .16; b.kiste(ex - w, 6.1, ez - d, ex + w, 6.2, ez + d, TYP.LICHT, L, 99, 4.2);
     for (const [ux, uz] of [[1.9, 0], [0, 1.9]]) g.quad([ex - ux, .2, ez - uz], [ex + ux, .2, ez + uz], [ex + ux, 6.1, ez + uz], [ex - ux, 6.1, ez - uz], [0, 0, 1], [0, 0, 1, 1], L, [1, 0, .085, 1]);
   };
   for (const t of [16, 48]) { laterne(5.9, t, -1, 0); laterne(BLOCK - 5.9, t, 1, 0); laterne(t, 5.9, 0, -1); laterne(t, BLOCK - 5.9, 0, 1); }
+  const kp = kameraOrt(plan); if (kp) { const [x, y, z] = kp; b.kiste(x - .05, y + .1, z - .05, x + .75, y + .18, z + .05, TYP.METALL, DUNKEL); b.kiste(x - .16, y - .14, z - .3, x + .16, y + .14, z + .3, TYP.METALL, lin('#8d8a86')); b.kiste(x - .07, y - .06, z - .33, x + .07, y + .06, z - .29, TYP.LICHT, SF[2], 0, 3); }
   // Kabel über den Straßen
   for (let i = 0; i < [5, 7, 1, 3][v]; i++) { const t = 9 + r(i, 60) * 46, y = 5.5 + r(i, 61) * 6; b.seil([-7, y, t], [7, y + r(i, 62) * 2 - 1, t + r(i, 63) * 5 - 2.5], .7, DUNKEL); if (!istBahn(cz)) b.seil([t, y + .5, -7], [t + r(i, 64) * 5 - 2.5, y + r(i, 65), 7], .8, DUNKEL); }
   // Dampf aus Schächten

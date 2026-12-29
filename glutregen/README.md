@@ -2,7 +2,7 @@
 
 Eigenes Cyberpunk-Spiel in Ich-Sicht für Handy und PC. Schauplatz ist Morrhafen, eine Hafenstadt hinter Deichen.
 
-Stand: Grafikprobe. Man kann durch die Stadt laufen; Kampf, Hacken und Missionen fehlen noch.
+Stand: begehbare Stadt mit Kampf, Schleichen, Hacken und Implantaten. Fahrzeuge, Tore und Missionen fehlen noch.
 
 ```
 npm install
@@ -10,6 +10,7 @@ npm run dev      # zum Entwickeln
 npm test         # Stadtplan und Bewegung
 npm run build    # fertige Seite in dist/
 node tests/touch.mjs             # Steuerung im echten Browser (nach dem Build)
+node tests/kampf.mjs <ordner>    # ganzer Kampf per Touch, mit Bildern (nach dem Build)
 node tests/bilder.mjs <ordner>   # Bilder (nach dem Build)
 ```
 

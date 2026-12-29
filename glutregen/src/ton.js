@@ -1,0 +1,12 @@
+// Alle Töne entstehen aus gefiltertem Rauschen und tiefen Schlägen, ohne fremde Aufnahmen.
+let a = null, rausch = null, aus = null;
+export function tonAn() {
+  const A = window.AudioContext || window.webkitAudioContext; if (!A || a) return; a = new A(); aus = a.createDynamicsCompressor(); aus.connect(a.destination); const n = a.sampleRate * 4, b = a.createBuffer(2, n, a.sampleRate);
+  for (let k = 0; k < 2; k++) { const d = b.getChannelData(k); let l = 0; for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; l += (w - l) * .28; d[i] = l * .5 + (Math.random() < .0009 ? w * .7 : 0); } }
+  rausch = a.createBuffer(1, a.sampleRate, a.sampleRate); const r = rausch.getChannelData(0); for (let i = 0; i < r.length; i++) r[i] = Math.random() * 2 - 1;
+  const q = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); q.buffer = b; q.loop = true; f.type = 'lowpass'; f.frequency.value = 5200; g.gain.setValueAtTime(0, a.currentTime); g.gain.linearRampToValueAtTime(.16, a.currentTime + 2.5); q.connect(f).connect(g).connect(aus); q.start(); a.resume();
+  document.addEventListener('visibilitychange', () => document.hidden ? a.suspend() : a.resume());
+}
+function stoss(dauer, tief, hoch, laut, wumm = 0, von = 120) { if (!a) return; const t = a.currentTime, q = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); q.buffer = rausch; q.playbackRate.value = .85 + Math.random() * .3; f.type = 'bandpass'; f.frequency.setValueAtTime(hoch, t); f.frequency.exponentialRampToValueAtTime(tief, t + dauer); f.Q.value = .6; g.gain.setValueAtTime(laut, t); g.gain.exponentialRampToValueAtTime(.001, t + dauer); q.connect(f).connect(g).connect(aus); q.start(t, Math.random() * .4, dauer);
+  if (wumm) { const o = a.createOscillator(), h = a.createGain(); o.frequency.setValueAtTime(von, t); o.frequency.exponentialRampToValueAtTime(38, t + dauer); h.gain.setValueAtTime(wumm, t); h.gain.exponentialRampToValueAtTime(.001, t + dauer); o.connect(h).connect(aus); o.start(t); o.stop(t + dauer); } }
+export const TON = { niet: () => stoss(.16, 500, 3800, .7, .5, 170), harpune: () => stoss(.34, 240, 1800, .8, .7, 95), schrot: () => stoss(.42, 160, 2400, 1, .9, 110), klinge: () => stoss(.2, 2600, 700, .35), treffer: () => stoss(.07, 900, 2600, .35), feind: (w) => stoss(.2, 300, 2400, Math.max(.05, .5 - w * .012), .2), aua: () => stoss(.18, 120, 600, .5, .5, 90), hack: () => stoss(.3, 3200, 900, .22), laden: () => stoss(.06, 1400, 3200, .3), schritt: (l) => stoss(.09, 260, 900, .07 * l), beute: () => stoss(.12, 1800, 4200, .16) };

@@ -4,11 +4,11 @@ export const TYP = { WAND: 0, CONTAINER: 1, GLAS: 2, LADEN: 3, METALL: 4, SCHILD
 export const U = {
   uKam: { value: new THREE.Vector3() }, uZeit: { value: 0 }, uUr: { value: new THREE.Vector2() }, uSpiegel: { value: 1 },
   uSchilder: { value: null }, uRefl: { value: null }, uReflAn: { value: 1 }, uAufl: { value: new THREE.Vector2(1, 1) },
-  uWarm: { value: new THREE.Color(.135, .058, .030) }, uKalt: { value: new THREE.Color(.012, .019, .050) }, uDicht: { value: .0105 }, uFein: { value: 1 },
+  uWarm: { value: new THREE.Color(.135, .058, .030) }, uKalt: { value: new THREE.Color(.012, .019, .050) }, uDicht: { value: .0105 }, uFein: { value: 1 }, uAus: { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, 0, 0, 0)) }, uBlitz: { value: new THREE.Vector4(0, 0, 0, 0) },
 };
 const GEMEIN = /* glsl */`
 precision highp float;
-uniform vec3 uKam, uWarm, uKalt; uniform float uZeit, uDicht, uFein; uniform vec2 uUr;
+uniform vec3 uKam, uWarm, uKalt; uniform float uZeit, uDicht, uFein; uniform vec2 uUr; uniform vec4 uAus[8], uBlitz;
 float h1(float n){ return fract(sin(n*127.1)*43758.5453); }
 float h2(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
 float rau(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+1.),f.x),f.y); }
@@ -17,9 +17,13 @@ vec3 lampe(float quer, float laengs, float y, vec3 n, float s){
   float kegel=smoothstep(.05,.55,r.y);
   return vec3(1.,.56,.22)*(.12+.88*max(dot(n,r),0.))*kegel*9./(6.+d2);
 }
+float an(vec2 o){ float a=1.; for(int i=0;i<8;i++) if(uAus[i].w>0.&&distance(uAus[i].xy,o)<1.) a=0.; return a; }
 vec3 lampen(vec3 p, vec3 n){
-  float x=mod(p.x+32.,64.)-32., z=mod(p.z+32.,64.)-32.;
-  return lampe(x,p.z,p.y,n,x<0.?-1.:1.)+lampe(z,p.x,p.y,n.zyx,z<0.?-1.:1.);
+  float x=mod(p.x+32.,64.)-32., z=mod(p.z+32.,64.)-32., sx=x<0.?-1.:1., sz=z<0.?-1.:1.;
+  vec2 a=vec2(p.x-x+sx*4.6,floor(p.z/32.)*32.+16.), b=vec2(floor(p.x/32.)*32.+16.,p.z-z+sz*4.6);
+  vec3 c=lampe(x,p.z,p.y,n,sx)*an(a)+lampe(z,p.x,p.y,n.zyx,sz)*an(b);
+  if(uBlitz.w>0.){ vec3 l=uBlitz.xyz-p; float d=dot(l,l); c+=vec3(1.,.7,.4)*uBlitz.w*(.3+.7*max(dot(n,l/sqrt(d)),0.))/(1.+d*.35); }
+  return c;
 }
 vec3 dunst(vec3 c, vec3 p){
   vec3 d=p-uKam; float w=length(d), f=1.-exp(-w*uDicht);
@@ -43,7 +47,7 @@ export const hausStoff = () => new THREE.ShaderMaterial({
   // Raum hinter der Scheibe: Strahl gegen einen gedachten Kasten, echte Tiefe ohne Geometrie
   vec3 raum(vec2 uv, vec2 gr, float tiefe, vec3 blick, vec3 n, float s, vec3 licht){
     vec3 t=normalize(cross(vec3(0,1,0),n)); vec3 r=vec3(dot(blick,t),blick.y,max(-dot(blick,n),.02));
-    vec3 o=vec3(uv,0.); vec3 k=vec3(((r.x>0.?gr.x:0.)-o.x)/(abs(r.x)<1e-4?1e-4:r.x),((r.y>0.?gr.y:0.)-o.y)/(abs(r.y)<1e-4?1e-4:r.y),tiefe/r.z);
+    vec3 o=vec3(uv,0.); vec3 k=vec3(((r.x>0.?gr.x:0.)-o.x)/(r.x>0.?max(r.x,1e-4):min(r.x,-1e-4)),((r.y>0.?gr.y:0.)-o.y)/(r.y>0.?max(r.y,1e-4):min(r.y,-1e-4)),tiefe/r.z);
     float m=min(k.x,min(k.y,k.z)); vec3 q=o+r*m; vec3 c;
     if(m==k.z){ vec2 g=q.xy*vec2(5.,2.1); vec2 i=floor(g),f=fract(g); float w=h2(i+floor(s*7.)), hh=.35+.5*h2(i+floor(s*7.)+31.);
       vec3 ware=mix(licht,vec3(w,h2(i+3.7+floor(s)),h2(i+9.1+floor(s)))*vec3(1.,.6,.7),.6)*(.15+w*.6);
@@ -60,7 +64,7 @@ export const hausStoff = () => new THREE.ShaderMaterial({
     float fleck=rau(vP.xz*.35+vP.y*.21+n.xz*9.)*.6+rau(vec2(vU.x*1.7,vP.y*.16)+s)*.4;
     if(typ==5){ float z=.9+.1*sin(uZeit*(5.+s*9.)+s*40.); z*=step(.035,h1(floor(uZeit*11.+s*90.))+step(s,.8));
       vec3 t=texture(uSchilder,vU).rgb; if(vD.z>4.) t*=.72+.28*step(.35,fract(vP.y*9.-uZeit*.6)); c=vec3(.015); e=t*t*(3.-2.*t)*z*min(vD.z,3.)*1.5; }
-    else if(typ==6){ e=vF*vD.z; c=vec3(0); }
+    else if(typ==6){ e=vF*vD.z; if(vD.y>50.){ float x=mod(vP.x+32.,64.)-32., z=mod(vP.z+32.,64.)-32.; vec2 o=abs(x)<abs(z)?vec2(vP.x-x+sign(x)*4.6,floor(vP.z/32.)*32.+16.):vec2(floor(vP.x/32.)*32.+16.,vP.z-z+sign(z)*4.6); e*=an(o); } c=vec3(0); }
     else if(typ==0||typ==2){
       float hoch=typ==0?3.2:3.6, zb=typ==0?2.6:1.5; float nz=max(1.,floor(breit/zb)); zb=breit/nz;
       vec2 g=vec2(vU.x/zb,vU.y/hoch), i=floor(g), f=fract(g); float w=h2(i+s*97.), w2=h2(i.yx+s*31.);
@@ -173,7 +177,7 @@ export const scheinStoff = () => new THREE.ShaderMaterial({
   in vec3 vP,vF; in vec2 vU; flat in vec4 vD; out vec4 aus;
   void main(){ float a; vec2 q=vU*2.-1.;
     if(vD.x<.5){ a=max(0.,1.-dot(q,q)); a*=a; }
-    else if(vD.x<1.5){ float br=mix(.16,1.,1.-vU.y); a=smoothstep(br,br*.1,abs(q.x))*pow(vU.y,1.3)*(.65+.35*rau(vP.xz*1.5+vec2(uZeit*.5,-uZeit*2.))); }
+    else if(vD.x<1.5){ float x=mod(vP.x+32.,64.)-32., z=mod(vP.z+32.,64.)-32.; vec2 o=abs(x)<abs(z)?vec2(vP.x-x+sign(x)*4.6,floor(vP.z/32.)*32.+16.):vec2(floor(vP.x/32.)*32.+16.,vP.z-z+sign(z)*4.6); float br=mix(.16,1.,1.-vU.y); a=smoothstep(br,br*.1,abs(q.x))*pow(vU.y,1.3)*(.65+.35*rau(vP.xz*1.5+vec2(uZeit*.5,-uZeit*2.)))*an(o); }
     else { float t=rau(vec2(vU.x*3.+vD.y*9.,vU.y*2.4-uZeit*.55))*rau(vec2(vU.x*6.,vU.y*5.-uZeit*.9)+vD.y); a=t*2.2*smoothstep(1.,.2,abs(q.x))*smoothstep(0.,.12,vU.y)*smoothstep(1.,.25,vU.y); }
     float w=distance(vP,uKam); aus=vec4(vF*vD.z*a*exp(-w*uDicht*1.3)*smoothstep(.4,2.5,w),1.); }`,
 });

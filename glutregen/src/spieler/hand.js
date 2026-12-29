@@ -1,0 +1,23 @@
+// Eigene Waffenmodelle samt Händen, in eigenem Zeichendurchgang vor der Welt.
+import * as THREE from 'three';
+import { Bau, lin } from '../welt/bauen.js';
+import { TYP } from '../welt/stoffe.js';
+export const HAND_MASS = .72;
+const T = TYP.METALL, L = TYP.LICHT, D = lin('#33353f'), M = lin('#9a9fab'), H = lin('#8a6450'), A = lin('#4a4f66'), B = lin('#ffb04a'), R = lin('#ff6a4d'), V = lin('#a884ff'), HOLZ = lin('#8a5236');
+function rundum(b, z0, z1, r0, r1, y, f, typ = T, w = 1, x = 0) { for (let i = 0; i < 10; i++) { const a = i / 10 * 6.2832, c = (i + 1) / 10 * 6.2832, m = (a + c) / 2, p = (q, r, z) => [x + Math.cos(q) * r, y + Math.sin(q) * r, z]; b.quad(p(a, r0, z0), p(c, r0, z0), p(c, r1, z1), p(a, r1, z1), [Math.cos(m), Math.sin(m), 0], [0, 0, 1, 1], f, [typ, 0, w, 1]); } }
+function faust(b, x, y, z, links) { b.kiste(x - .035, y - .045, z - .04, x + .035, y + .03, z + .05, T, H); for (let i = 0; i < 4; i++) b.kiste(x - .043, y - .04 + i * .018, z - .055, x + .043, y - .025 + i * .018, z - .02, T, H); rundum(b, z + .05, z + .5, .042, .066, y - .02, A, T, 1, x + (links ? -.02 : .02)); rundum(b, z + .1, z + .115, .054, .054, y - .02, V, L, 1.3, x + (links ? -.02 : .02)); }
+const BAU = {
+  niet(b) { b.kiste(-.024, -.02, -.3, .024, .045, .04, T, M); b.kiste(-.028, .012, -.24, .028, .036, -.02, T, D); rundum(b, -.37, -.3, .017, .02, .02, D); b.kiste(-.02, -.15, -.03, .02, -.02, .035, T, HOLZ); rundum(b, -.16, -.06, .034, .034, -.045, M); b.kiste(-.006, .045, -.27, .006, .058, -.26, L, B, 0, 2); b.kiste(-.025, .02, -.01, .025, .026, .03, L, B, 0, 1.2); faust(b, 0, -.09, 0); },
+  harpune(b) { b.kiste(-.026, -.03, -.44, .026, .04, .16, T, HOLZ); rundum(b, -.9, -.4, .013, .016, .03, M); rundum(b, -.98, -.9, .001, .02, .03, D); for (const s of [-1, 1]) { b.kiste(Math.min(s * .02, s * .17), .015, -.56, Math.max(s * .02, s * .17), .035, -.53, T, M); b.kiste(s * .16 - .008, .01, -.58, s * .16 + .008, .04, -.44, T, D); } rundum(b, -.2, -.02, .024, .024, .085, D); rundum(b, -.205, -.2, .02, .02, .085, V, L, 1.5); b.kiste(-.03, -.03, .16, .03, .02, .3, T, D); faust(b, 0, -.075, .06); faust(b, -.02, -.06, -.33, true); },
+  schrot(b) { for (const x of [-.022, .022]) rundum(b, -.55, -.08, .022, .024, .02, M, T, 1, x); b.kiste(-.05, -.04, -.12, .05, .05, .13, T, D); rundum(b, -.3, -.12, .06, .06, -.03, R, T); rundum(b, -.31, -.3, .045, .06, -.03, R, L, 1.2); b.kiste(-.032, -.05, -.45, .032, -.005, -.3, T, HOLZ); b.kiste(-.025, -.05, .13, .025, .02, .3, T, HOLZ); faust(b, 0, -.09, .07); faust(b, -.01, -.075, -.38, true); },
+  klinge(b) { rundum(b, -.08, .09, .019, .019, 0, HOLZ); b.kiste(-.05, -.014, -.1, .05, .014, -.08, T, M); b.kiste(-.006, -.02, -.68, .006, .035, -.1, T, M); b.kiste(-.0075, -.024, -.66, .0075, -.017, -.12, L, V, 0, 3.4); faust(b, 0, 0, .02); },
+};
+export class Hand {
+  constructor(stoff) { this.scn = new THREE.Scene(); this.kam = new THREE.PerspectiveCamera(50, 1, .02, 5); this.gr = new THREE.Group(); this.scn.add(this.gr); this.gr.scale.setScalar(HAND_MASS); this.n = {}; for (const k in BAU) { const b = new Bau(); BAU[k](b); const m = new THREE.Mesh(b.netz(), stoff); m.frustumCulled = false; m.visible = false; this.gr.add(m); this.n[k] = m; } this.rueck = 0; this.zug = 1; this.sx = this.sy = 0; this.hieb = 0; this.ziel = 0; }
+  wechsel(id) { for (const k in this.n) this.n[k].visible = k === id; this.id = id; this.zug = 1; }
+  takt(dt, { gang, tempo, dx, dy, zielt, laedt, kam, hoch }) {
+    const w = (a, z, v) => a + (z - a) * Math.min(1, dt * v); this.rueck = w(this.rueck, 0, 11); this.zug = w(this.zug, 0, 8); this.hieb = Math.max(0, this.hieb - dt * 3.2); this.sx = w(this.sx, Math.max(-.06, Math.min(.06, dx * .7)), 9); this.sy = w(this.sy, Math.max(-.06, Math.min(.06, dy * .7)), 9); this.ziel = w(this.ziel, zielt ? 1 : 0, 12);
+    const z = this.ziel, b = tempo * (1 - z * .8), x = (hoch ? .1 : .2) * (1 - z), kl = this.id === 'klinge', h = Math.sin(this.hieb * Math.PI); this.gr.position.set(x + this.sx + Math.cos(gang) * .012 * b - h * .24, -.185 + z * .125 - this.sy + Math.abs(Math.sin(gang)) * -.014 * b - this.zug * .3 - laedt * .16, -.42 + this.rueck * 1.3 - h * .16); this.gr.rotation.set(this.rueck * 2.2 - this.zug * .8 - laedt * .7 + (kl ? .75 - h * 1.1 : 0), this.sx * 1.5 + (kl ? .25 + h * 1.1 : .035 * (1 - z)), -this.sx * 2 + laedt * .5 + h * .9);
+    this.kam.aspect = kam.aspect; this.kam.fov = hoch ? 62 : 48; this.kam.updateProjectionMatrix(); this.kam.position.copy(kam.position); this.kam.quaternion.copy(kam.quaternion); this.gr.position.applyQuaternion(kam.quaternion).add(kam.position); this.gr.quaternion.premultiply(kam.quaternion);
+  }
+}
