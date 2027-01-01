@@ -2,7 +2,9 @@
 
 Nur Testversionen für Android, nicht die fertige Fassung. Sie installieren sich als eigene App neben dem richtigen Spiel.
 
-[LLoM-Test-8.7.apk herunterladen](https://github.com/nitromhd-web/weltenbaum-skill/raw/testversion/LLoM-Test-8.7.apk) (neueste)
+[LLoM-Test-8.8.apk herunterladen](https://github.com/nitromhd-web/weltenbaum-skill/raw/testversion/LLoM-Test-8.8.apk) (neueste)
+
+[LLoM-Test-8.7.apk herunterladen](https://github.com/nitromhd-web/weltenbaum-skill/raw/testversion/LLoM-Test-8.7.apk)
 
 [LLoM-Test-8.6.apk herunterladen](https://github.com/nitromhd-web/weltenbaum-skill/raw/testversion/LLoM-Test-8.6.apk)
 
