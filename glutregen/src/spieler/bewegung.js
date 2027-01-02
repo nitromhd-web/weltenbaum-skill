@@ -14,10 +14,13 @@ export function frei(x, z, holen) {
   return true;
 }
 
-export function bewege(p, dx, dz, holen) {
+// hind: bewegliche Kästen wie Fahrzeuge. Wer schon drinsteckt, darf immer heraus.
+const inKasten = (x, z, l) => { for (const k of l) if (x > k.x0 - RADIUS && x < k.x1 + RADIUS && z > k.z0 - RADIUS && z < k.z1 + RADIUS) return true; return false; };
+export function bewege(p, dx, dz, holen, hind = null) {
+  const ok = (x, z) => frei(x, z, holen) && !(hind?.length && inKasten(x, z, hind) && !inKasten(p.x, p.z, hind));
   const n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.2)), sx = dx / n, sz = dz / n;
   for (let i = 0; i < n; i++) {
-    if (sx && frei(p.x + sx, p.z, holen)) p.x += sx;
-    if (sz && frei(p.x, p.z + sz, holen)) p.z += sz;
+    if (sx && ok(p.x + sx, p.z)) p.x += sx;
+    if (sz && ok(p.x, p.z + sz)) p.z += sz;
   }
 }

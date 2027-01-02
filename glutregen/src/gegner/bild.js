@@ -1,14 +1,15 @@
 // Eigene Gegnerfiguren aus festen Teilen: je Art ein Netz pro Teil, gezeichnet als Instanzen.
 import * as THREE from 'three';
 import { Bau, lin } from '../welt/bauen.js';
+import { huelle, oval, fase } from '../welt/formen.js';
 import { TYP } from '../welt/stoffe.js';
-const D = lin('#17181d'), M = lin('#3d4047'), L = TYP.LICHT, T = TYP.METALL, W = 24;
+const D = lin('#17181d'), M = lin('#3d4047'), L = TYP.LICHT, T = TYP.LACK, W = 24;
 const FARBE = { wache: [lin('#2a3554'), lin('#5aa0ff')], laeufer: [lin('#6a3a24'), lin('#ff6a4d')], schwerer: [lin('#4c4236'), lin('#ffb04a')], drohne: [lin('#44414f'), lin('#a884ff')] };
-const rohr = (b, y0, r0, y1, r1, f, x = 0, z = 0, typ = T, w = 1, n = 8) => { for (let i = 0; i < n; i++) { const a = i / n * 6.2832, c = (i + 1) / n * 6.2832, m = (a + c) / 2, p = (q, r, y) => [x + Math.sin(q) * r, y, z + Math.cos(q) * r]; b.quad(p(a, r0, y0), p(c, r0, y0), p(c, r1, y1), p(a, r1, y1), [Math.sin(m), .15, Math.cos(m)], [0, 0, 1, 1], f, [typ, 0, w, 1]); } };
+const rohr = (b, y0, r0, y1, r1, f, x = 0, z = 0, typ = TYP.LACK, w = 1, n = 12) => huelle(b, [oval(y0, r0, r0, x, z, n), oval(y1, r1, r1, x, z, n)], f, typ, { w, zu: false });
 function teile(art) { // jedes Teil mit Drehpunkt im Ursprung, Blick nach +z
   const [f, l] = FARBE[art], k = { rumpf: new Bau(), kopf: new Bau(), arm: new Bau(), bein: new Bau() }, { rumpf: r, kopf, arm, bein } = k;
   if (art === 'drohne') { rohr(r, -.16, .12, 0, .42, f); rohr(r, 0, .42, .1, .4, D); rohr(r, .1, .4, .24, .1, f); rohr(r, -.02, .43, .02, .43, l, 0, 0, L, 1.6); kopf.kiste(-.09, -.24, .16, .09, -.08, .4, T, D); kopf.kiste(-.05, -.2, .4, .05, -.12, .42, L, l, 0, 4); arm.kiste(0, -.03, -.03, .5, .03, .03, T, M); rohr(arm, -.02, .24, .04, .24, D, .6); return k; }
-  const g = art === 'schwerer' ? 1.35 : 1; rohr(r, 0, .17 * g, .32, .2 * g, D); rohr(r, .2, .23 * g, .58, .27 * g, f); rohr(r, .58, .27 * g, .66, .1, f); r.kiste(-.2 * g, .28, .12, .2 * g, .52, .3 * g, T, f); r.kiste(-.13, .4, .3 * g, .13, .43, .31 * g, L, l, 0, 1.4); r.kiste(-.19 * g, .12, -.38 * g, .19 * g, .56, -.14, T, art === 'schwerer' ? f : M);
+  const kasten = (b) => { b.kiste = (a, c, d, e, h, i, typ, f, sa, w = 1) => fase(b, a, c, d, e, h, i, f, typ, .022, { w }); }; [r, kopf, arm, bein].forEach(kasten); const g = art === 'schwerer' ? 1.35 : 1; rohr(r, 0, .17 * g, .32, .2 * g, D); rohr(r, .2, .23 * g, .58, .27 * g, f); rohr(r, .58, .27 * g, .66, .1, f); r.kiste(-.2 * g, .28, .12, .2 * g, .52, .3 * g, T, f); r.kiste(-.13, .4, .3 * g, .13, .43, .31 * g, L, l, 0, 1.4); r.kiste(-.19 * g, .12, -.38 * g, .19 * g, .56, -.14, T, art === 'schwerer' ? f : M);
   if (art === 'wache') { rohr(kopf, 0, .11, .1, .14, D); rohr(kopf, .1, .14, .25, .13, f); rohr(kopf, .25, .13, .3, .02, f); kopf.kiste(-.1, .12, .1, .1, .17, .155, L, l, 0, 3); rohr(r, -.28, .27, .06, .19, f); }
   else if (art === 'laeufer') { rohr(kopf, 0, .1, .2, .12, lin('#7b5642')); rohr(kopf, .1, .15, .32, .06, f); rohr(kopf, .0, .16, .1, .16, D); for (const x of [-.055, .055]) kopf.kiste(x - .03, .12, .1, x + .03, .16, .15, L, l, 0, 3); }
   else { rohr(kopf, -.04, .2, .16, .19, f); rohr(kopf, .16, .19, .24, .05, M); kopf.kiste(-.13, .03, .15, .13, .08, .2, L, l, 0, 3); for (const x of [-.44, .44]) r.kiste(x - .16, .48, -.2, x + .16, .74, .2, T, f); for (const x of [-.12, .12]) rohr(r, .1, .1, .7, .1, M, x, -.5); }

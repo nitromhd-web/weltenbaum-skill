@@ -13,7 +13,7 @@ import { HACKS, neuerHack, hackTakt } from './hacken/hacken.js';
 import { Hand } from './spieler/hand.js';
 import { TON } from './ton.js';
 
-const START = { x: 2.4, z: 27 }, MISCH = [['laeufer', 'laeufer', 'schwerer'], ['wache', 'laeufer'], ['wache', 'drohne', 'wache'], ['laeufer', 'laeufer', 'schwerer', 'drohne']], DICHTE = [.5, .3, .6, .75];
+export const START = { x: 5.1, z: 27 }, MISCH = [['laeufer', 'laeufer', 'schwerer'], ['wache', 'laeufer'], ['wache', 'drohne', 'wache'], ['laeufer', 'laeufer', 'schwerer', 'drohne']], DICHTE = [.5, .3, .6, .75];
 export class Kampf {
   constructor(S, scn, stoff, plan, ur) {
     Object.assign(this, { S, plan, ur }); S.leben = 100; S.teile = 0; S.implantate = {}; S.geduckt = false; S.tot = 0;
@@ -42,10 +42,10 @@ export class Kampf {
   mitte(g) { return g.art === 'drohne' ? 3 : g.art === 'schwerer' ? 1.45 : 1.2; }
   anvisiert(grad, weite) { const [x, y, z] = this.auge(), d = this.richtung(); let best = null, bw = grad; for (const g of this.gegner) { if (g.zustand === 'tot') continue; const v = [g.x - x, this.mitte(g) - y, g.z - z], l = Math.hypot(...v); if (l > weite) continue; const w = Math.acos(Math.min(1, (v[0] * d[0] + v[1] * d[1] + v[2] * d[2]) / l)); if (w < bw && sichtFrei(x, z, g.x, g.z, this.plan)) { bw = w; best = g; } } return best; }
   schuss(touch) {
-    const { S, w } = this, d = WAFFEN[w.id], [x, y, z] = this.auge(), W = werte(S), hilfe = touch && this.anvisiert(d.nahkampf ? .5 : .075, d.fern + 5); let hin = null; TON[w.id](); this.laut = d.laut; this.lautUhr = .15; this.hand.rueck = d.rueck * 1.4; if (d.nahkampf) this.hand.hieb = 1; else this.blitz = 1;
+    const { S, w } = this, d = WAFFEN[w.id], [x, y, z] = this.auge(), W = werte(S), hilfe = touch && this.anvisiert(d.nahkampf ? .5 : .075, d.fern + 5); let hin = null; TON[w.id](); this.laut = d.laut; if (!d.nahkampf) this.knall = true; this.lautUhr = .15; this.hand.rueck = d.rueck * 1.4; if (d.nahkampf) this.hand.hieb = 1; else this.blitz = 1;
     if (hilfe) { const v = [hilfe.x - x, this.mitte(hilfe) - y, hilfe.z - z], l = Math.hypot(...v); hin = [v[0] / l, v[1] / l, v[2] / l]; } let getroffen = false, kopf = false; const summe = new Map();
     for (let k = 0; k < d.kugeln; k++) { let r = this.richtung(d.streu * (this.zielt ? .4 : 1) * (S.geduckt ? .8 : 1)); if (hin) { const o = this.richtung(); r = r.map((c, i) => c - o[i] + hin[i]); }
-      const h = Math.hypot(r[0], r[2]) || 1e-6; let max = strahl(x, z, r[0] / h, r[2] / h, 120, this.plan) / h; if (r[1] < 0) max = Math.min(max, -y / r[1]); if (d.nahkampf) max = Math.min(max, d.fern); let ziel = null, kp = false;
+      const h = Math.hypot(r[0], r[2]) || 1e-6; let max = strahl(x, z, r[0] / h, r[2] / h, 120, this.plan) / h; if (r[1] < 0) max = Math.min(max, -y / r[1]); if (this.verkehr) max = this.verkehr.strahl([x, y, z], r, max); if (d.nahkampf) max = Math.min(max, d.fern); let ziel = null, kp = false;
       for (const g of this.gegner) { if (g.zustand === 'tot') continue; const gr = g.art === 'schwerer' ? 1.25 : 1, dr = g.art === 'drohne', t = ((g.x - x) * r[0] + (g.z - z) * r[2]) / (h * h); if (t < 0 || t > max) continue; const q = Math.hypot(x + r[0] * t - g.x, z + r[2] * t - g.z), hy = y + r[1] * t, br = d.nahkampf ? .9 : .32 * gr; if (dr ? Math.hypot(q, hy - 3) < (d.nahkampf ? 1.4 : .5) : q < br && hy > 0 && hy < 1.9 * gr) { max = t; ziel = g; kp = !dr && !d.nahkampf && hy > 1.52 * gr && q < .2 * gr; } }
       const e = [x + r[0] * max, y + r[1] * max, z + r[2] * max], ox = this.ur.x * BLOCK, oz = this.ur.z * BLOCK, s = Math.sin(S.dreh), c = Math.cos(S.dreh);
       if (ziel) { const heim = d.nahkampf && ziel.zustand !== 'angriff' ? 4 : 1; summe.set(ziel, (summe.get(ziel) || 0) + schaden(w.id, max, kp) * heim); getroffen = true; kopf ||= kp; this.spruehe(e[0] - ox, e[1], e[2] - oz, 5, [1, .45, .2], 2.4); } else if (max < 119 && !d.nahkampf) this.spruehe(e[0] - ox - r[0] * .05, e[1] + .02, e[2] - oz - r[2] * .05, 4, [1, .75, .45], 2);

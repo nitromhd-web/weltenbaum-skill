@@ -1,8 +1,9 @@
 // Baut aus dem Plan eines Blocks genau zwei Netze: feste Teile und weicher Schein.
 import * as THREE from 'three';
 import { hash, mod } from '../kern/zufall.js';
-import { BLOCK, STRASSE, WASSER, BRUECKE, V, istKanal, istBahn } from './plan.js';
+import { BLOCK, STRASSE, WASSER, BRUECKE, V, istKanal, istBahn, istKran, KRANBEIN } from './plan.js';
 import { TYP } from './stoffe.js';
+import { huelle, oval } from './formen.js';
 import { uvBreit, uvHoch, FARBEN } from './schilder.js';
 
 export const lin = (h) => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
@@ -15,7 +16,7 @@ export class Bau {
   constructor() { this.p = []; this.n = []; this.u = []; this.f = []; this.d = []; this.i = []; }
   quad(a, b, c, d, n, uv, f, dat) { // a unten links, b unten rechts, c oben rechts, d oben links (von außen gesehen)
     const o = this.p.length / 3; this.p.push(...a, ...b, ...c, ...d);
-    for (let k = 0; k < 4; k++) { this.n.push(...n); this.f.push(...f); this.d.push(...dat); }
+    for (let k = 0; k < 4; k++) { this.n.push(...(n[0].length ? n[k] : n)); this.f.push(...f); this.d.push(...dat); }
     this.u.push(uv[0], uv[1], uv[2], uv[1], uv[2], uv[3], uv[0], uv[3]); this.i.push(o, o + 1, o + 2, o, o + 2, o + 3);
   }
   seite(s, x0, y0, z0, x1, y1, z1, typ, f, samen = 0, w = 1, uv) { // s: 0 +x, 1 -x, 2 +z, 3 -z, 4 oben, 5 unten
@@ -51,7 +52,7 @@ function vorWand(b, h, s, t0, t1, y0, y1, ab0, ab1, typ, f, samen, w) {
   const a = anWand(h, s), p = a.ort(t0, ab0), q = a.ort(t1, ab1);
   b.kiste(Math.min(p[0], q[0]), y0, Math.min(p[1], q[1]), Math.max(p[0], q[0]), y1, Math.max(p[1], q[1]), typ, f, samen, w);
 }
-function schein(g, x, y, z, bx, bz, f, st) { g.quad([x - bx, y, z + bz], [x + bx, y, z + bz], [x + bx, y, z - bz], [x - bx, y, z - bz], [0, 1, 0], [0, 0, 1, 1], f, [0, 0, st, 1]); }
+export function schein(g, x, y, z, bx, bz, f, st) { g.quad([x - bx, y, z + bz], [x + bx, y, z + bz], [x + bx, y, z - bz], [x - bx, y, z - bz], [0, 1, 0], [0, 0, 1, 1], f, [0, 0, st, 1]); }
 function wandSchein(g, h, s, t, y, bt, by, f, st) {
   const a = anWand(h, s), p = a.ort(t - bt, .06), q = a.ort(t + bt, .06), n = [[1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]][s];
   g.quad([p[0], y - by, p[1]], [q[0], y - by, q[1]], [q[0], y + by, q[1]], [p[0], y + by, p[1]], n, [0, 0, 1, 1], f, [0, 0, st, 1]);
@@ -113,6 +114,8 @@ function haus(b, g, h, r) {
         wandSchein(g, h, s, tt, y + H / 2, 3.2, 4.4, f, .3); const p = a.ort(tt, 1.6); schein(g, p[0], .035, p[1], 3.4, 3.4, f, .1);
       }
       if (q(110 + i) < menge * .4) { const f = KISTEN[Math.floor(q(115 + i) * 7)]; vorWand(b, h, s, t - 1.9, t + 1.9, 2.72, 2.8, 0, 1.35, TYP.METALL, f); }
+      if (q(140 + i) < [.16, .34, .2, .14][h.v]) { const sa = q(141 + i), t0 = t - 2.5, l = sa < .5 ? SF[1] : SF[0]; vorWand(b, h, s, t0, t0 + .95, .06, 2.02, .02, .64, TYP.LACK, lin(sa < .5 ? '#22304f' : '#521f14')); vorWand(b, h, s, t0 - .03, t0 + .98, 2.02, 2.12, 0, .7, TYP.LICHT, l, 0, 1.5);
+        const A = a.ort(t0 + .07, .65), B = a.ort(t0 + .88, .65); b.seite(s, Math.min(A[0], B[0]), .72, Math.min(A[1], B[1]), Math.max(A[0], B[0]), 1.92, Math.max(A[1], B[1]), TYP.AUTOMAT, l, sa); vorWand(b, h, s, t0 + .2, t0 + .75, .3, .48, .64, .67, TYP.METALL, DUNKEL); const p = a.ort(t0 + .48, 1.5); schein(g, p[0], .04, p[1], 1.5, 1.5, l, .2); }
       if (q(120 + i) < .35) { const w = .7 + q(121 + i) * .6; const H = .85 + q(122 + i) * .35, f = KISTEN[3 + Math.floor(q(123 + i) * 4)]; vorWand(b, h, s, t + 1.4, t + 1.4 + w, .1, H, .08, .66, TYP.METALL, f); vorWand(b, h, s, t + 1.36, t + 1.44 + w, H, H + .07, .04, .72, TYP.METALL, DUNKEL); vorWand(b, h, s, t + 1.36, t + 1.44 + w, H * .62, H * .67, .05, .7, TYP.METALL, DUNKEL); for (const k of [.08, w - .18]) vorWand(b, h, s, t + 1.4 + k, t + 1.5 + k, 0, .1, .5, .62, TYP.METALL, DUNKEL); }
     }
     if (q(130) < menge * .55 && h.h > 19 && a.len > 9) { // große Werbetafel
@@ -120,6 +123,16 @@ function haus(b, g, h, r) {
       const A = a.ort(a.len / 2 - bw, .53), B = a.ort(a.len / 2 + bw, .53); b.seite(s, Math.min(A[0], B[0]), y, Math.min(A[1], B[1]), Math.max(A[0], B[0]), y + H, Math.max(A[1], B[1]), TYP.SCHILD, f, q(133), 4.5, uvBreit(k)); wandSchein(g, h, s, a.len / 2, y + H / 2, bw * 1.7, H * 1.8, f, .32);
     }
   }
+}
+
+// Portalkran: vier Beine an den Gehwegecken, Brücke hoch über der Kreuzung, hängender Container
+function kran(b, g, z) {
+  const R = lin('#8a3a24'), m = (KRANBEIN[0] + KRANBEIN[1]) / 2, H = 27, k = (x0, y0, z0, x1, y1, z1, f = R) => b.kiste(Math.min(x0, x1), y0, Math.min(z0, z1), Math.max(x0, x1), y1, Math.max(z0, z1), TYP.METALL, f);
+  for (const x of [-m, m]) { for (const s of [-m, m]) { k(x - .22, 0, s - .22, x + .22, H, s + .22); k(x - .4, 0, s - .4, x + .4, 1, s + .4, lin('#c98a2e')); for (let y = 1.4; y < H; y += .5) k(x - .24, y, s - .05, x - .3, y + .04, s + .05, DUNKEL); b.kiste(x - .1, 14, s - .3, x + .1, 14.3, s + .3, TYP.LICHT, SF[0], 0, 2); }
+    for (const y of [13, 20, H]) k(x - .16, y, -m, x + .16, y + .4, m); for (let i = 0; i < 2; i++) for (let n = 0; n < 9; n++) { const t = n / 9, u = (n + 1) / 9, a = -m + 2 * m * t, c = -m + 2 * m * u, y = 13.3 + i * 7 + (i ? 1 - t : t) * 6.6; k(x - .07, y - .5, a, x + .07, y + .3, c); } }
+  for (const s of [-2.4, 2.4]) { k(-25, H + .4, s - .3, 19, H + 1.7, s + .3); for (let x = -25; x < 19; x += 2.2) k(x, H + 1.7, s - .05, x + .1, H + 2.7, s + .05, DUNKEL); b.kiste(-25, H + .25, s - .05, 19, H + .33, s + .05, TYP.LICHT, SF[2], 0, 1.1); } for (let x = -24; x < 19; x += 4.3) k(x, H + .6, -2.4, x + .3, H + 1, 2.4);
+  const x = -14 + z * 9; k(x - 1.6, H + 1.7, -2.6, x + 1.6, H + 4, 2.6, lin('#3b3f4a')); b.kiste(x + 1.6, H + 2.4, -1.8, x + 1.65, H + 3.4, 1.8, TYP.LICHT, lin('#ffd9a8'), 0, 1.5); for (const a of [-1, 1]) for (const c of [-1, 1]) k(x + a * 1.1 - .03, H - 9, c - .03, x + a * 1.1 + .03, H + .6, c + .03, DUNKEL);
+  b.kiste(x - 3, H - 11.6, -1.2, x + 3, H - 9, 1.2, TYP.CONTAINER, KISTEN[z < .5 ? 0 : 1], .3); for (const a of [-25, 18.6]) b.kiste(a, H + 2.7, -.2, a + .4, H + 3.1, .2, TYP.LICHT, [1, .16, .08], 0, 4); schein(g, 0, .05, 0, 9, 9, SF[0], .1);
 }
 
 export const kameraOrt = (p) => { const h = p.haeuser[0]; return h && h.x0 === STRASSE && h.z0 === STRASSE && hash(p.cx, p.cz, 700) < .7 ? [STRASSE - .6, 4.6, STRASSE + 1] : null; };
@@ -139,6 +152,12 @@ export function baueBlock(plan) {
   const kp = kameraOrt(plan); if (kp) { const [x, y, z] = kp; b.kiste(x - .05, y + .1, z - .05, x + .75, y + .18, z + .05, TYP.METALL, DUNKEL); b.kiste(x - .16, y - .14, z - .3, x + .16, y + .14, z + .3, TYP.METALL, lin('#8d8a86')); b.kiste(x - .07, y - .06, z - .33, x + .07, y + .06, z - .29, TYP.LICHT, SF[2], 0, 3); }
   // Kabel über den Straßen
   for (let i = 0; i < [5, 7, 1, 3][v]; i++) { const t = 9 + r(i, 60) * 46, y = 5.5 + r(i, 61) * 6; b.seil([-7, y, t], [7, y + r(i, 62) * 2 - 1, t + r(i, 63) * 5 - 2.5], .7, DUNKEL); if (!istBahn(cz)) b.seil([t, y + .5, -7], [t + r(i, 64) * 5 - 2.5, y + r(i, 65), 7], .8, DUNKEL); }
+  if (v === V.MARKT || v === V.TIEF) for (let i = 0; i < (v === V.MARKT ? 3 : 1); i++) { const quer = i % 2 && !istBahn(cz), t = 12 + r(i, 260) * 40, d = r(i, 262) * 6 - 3, y = 5.2 + r(i, 261) * .8, f = SF[[0, 2, 4][Math.floor(r(i, 263) * 3)]]; if (!quer && istKanal(cx) && i) continue; const P = (k) => quer ? [t + d * k, y, -7 + 14 * k] : [-7 + 14 * k, y, t + d * k]; b.seil(P(0), P(1), .9, DUNKEL, .025);
+    for (let k = 1; k < 9; k++) { const u = k / 9, p = P(u), yy = y - .9 * 4 * u * (1 - u); huelle(b, [oval(yy - .3, .05, .05, p[0], p[2], 8), oval(yy - .25, .12, .12, p[0], p[2], 8), oval(yy - .09, .12, .12, p[0], p[2], 8), oval(yy - .03, .05, .05, p[0], p[2], 8)], f, TYP.LICHT, { w: .95, zu: false }); } for (const u of [.25, .5, .75]) { const p = P(u); schein(g, p[0], .045, p[2], 2.6, 2.6, f, .09); } }
+  // Ampeln: je Blockecke ein Mast für die Spur, die dort hält. Blau heißt fahren.
+  const ampel = (x, z, dx, dz, k) => { b.kiste(x - .05, 0, z - .05, x + .05, 3.3, z + .05, TYP.METALL, DUNKEL); b.kiste(x - .17, 2.5, z - .17, x + .17, 3.4, z + .17, TYP.METALL, DUNKEL); b.kiste(x - (dx ? (dx < 0 ? .2 : -.16) : .1), 2.6, z - (dz ? (dz < 0 ? .2 : -.16) : .1), x + (dx ? (dx > 0 ? .2 : -.16) : .1), 3.3, z + (dz ? (dz > 0 ? .2 : -.16) : .1), TYP.LICHT, SF[1], k, 2.6); };
+  if (!istKanal(cx)) { ampel(4.75, 11, 0, 1, 70); ampel(11, BLOCK - 4.75, 1, 0, 60); } if (!istKanal(cx + 1)) { ampel(BLOCK - 4.75, BLOCK - 11, 0, -1, 70); ampel(BLOCK - 11, 4.75, -1, 0, 60); }
+  if (istKran(cx, cz)) kran(b, g, hash(cx, cz, 778));
   // Dampf aus Schächten
   for (let i = 0; i < 2; i++) if (r(i, 70) < .6) { const x = istKanal(cx) ? 14 + r(i, 71) * 30 : 1.5 + r(i, 71), z = istKanal(cx) ? 2 : 12 + r(i, 72) * 38; for (const [ux, uz] of [[1, 0], [0, 1]]) g.quad([x - ux, .02, z - uz], [x + ux, .02, z + uz], [x + ux, 4.6, z + uz], [x - ux, 4.6, z - uz], [0, 0, 1], [0, 0, 1, 1], lin('#ffd2a6'), [2, r(i, 73), .2, 1]); }
   // Kanal an der linken Blockkante: Kaimauern, Geländer, Boote
@@ -155,14 +174,6 @@ export function baueBlock(plan) {
   return { fest: b.netz(), schein: g.netz() };
 }
 
-export function bauPassant() {
-  const b = new Bau(), M = lin('#25262d');
-  b.kiste(-.15, 0, -.09, -.03, .8, .09, TYP.METALL, DUNKEL); b.kiste(.03, 0, -.09, .15, .8, .09, TYP.METALL, DUNKEL);
-  const ring = (y0, r0, y1, r1, f, typ = TYP.METALL, w = 1) => { for (let i = 0; i < 8; i++) { const a = i / 8 * 6.2832, c = (i + 1) / 8 * 6.2832, m = (a + c) / 2, p = (w, r, y) => [Math.sin(w) * r, y, Math.cos(w) * r * .8]; b.quad(p(a, r0, y0), p(c, r0, y0), p(c, r1, y1), p(a, r1, y1), [Math.sin(m), .2, Math.cos(m)], [0, 0, 1, 1], f, [typ, 0, w, 1]); } };
-  ring(.45, .27, 1.15, .2, M); ring(1.15, .2, 1.45, .24, M); ring(1.45, .24, 1.53, .07, M); ring(1.5, .1, 1.64, .125, lin('#8a6450')); ring(1.64, .125, 1.78, .04, DUNKEL);
-  b.kiste(.22, 1.1, .1, .25, 2.05, .13, TYP.METALL, METALL); ring(1.93, .66, 2.08, .4, lin('#30323c')); ring(2.08, .4, 2.15, .02, lin('#30323c')); ring(1.9, .665, 1.93, .665, [1, 1, 1], TYP.LICHT, 1.1); ring(2.05, .4, 1.92, .65, lin('#17181d'));
-  return b.netz();
-}
 export function bauZug() {
   const b = new Bau();
   for (let i = 0; i < 4; i++) { const x = i * 15; b.kiste(x, 9.75, -1.5, x + 14.4, 12.6, 1.5, TYP.METALL, lin('#6a6260')); for (const s of [2, 3]) { for (let k = 0; k < 6; k++) b.seite(s, x + .8 + k * 2.25, 10.8, -1.52, x + 2.6 + k * 2.25, 11.9, 1.52, TYP.LICHT, lin('#ffd9a8'), 0, 1.3); b.seite(s, x + .3, 10.2, -1.52, x + 14.1, 10.3, 1.52, TYP.LICHT, SF[2], 0, 1.5); } }

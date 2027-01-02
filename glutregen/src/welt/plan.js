@@ -24,6 +24,10 @@ export function imWasser(x, z, rand = 0) {
   return Math.abs(z - Math.round(z / BLOCK) * BLOCK) >= BRUECKE - rand;
 }
 
+// Portalkräne über Kreuzungen: das Wahrzeichen des Kranmarkts
+export const istKran = (i, j) => !istKanal(i) && !istBahn(j) && viertel(i, j) < 2 && ((i === 0 && j === 0) || hash(i, j, 777) < .13);
+export const KRANBEIN = [6.5, 6.95];
+
 const STOCK = [[4, 9, 2.6], [4, 13, 3.2], [16, 46, 3.6], [2, 7, 3.1]];
 
 export function blockPlan(cx, cz) {
@@ -42,5 +46,6 @@ export function blockPlan(cx, cz) {
   const fest = [...haeuser, ...kisten].map(({ x0, z0, x1, z1 }) => ({ x0, z0, x1, z1 }));
   if (istBahn(cz)) for (const x of [24, 40]) fest.push({ x0: x - 0.7, z0: 0, x1: x + 0.7, z1: 0.7 });
   if (istBahn(cz + 1)) for (const x of [24, 40]) fest.push({ x0: x - 0.7, z0: BLOCK - 0.7, x1: x + 0.7, z1: BLOCK });
+  const [ka, kb] = KRANBEIN; for (const i of [0, 1]) for (const j of [0, 1]) if (istKran(cx + i, cz + j)) fest.push({ x0: i ? BLOCK - kb : ka, x1: i ? BLOCK - ka : kb, z0: j ? BLOCK - kb : ka, z1: j ? BLOCK - ka : kb });
   return { cx, cz, v, haeuser, plaetze, kisten, fest };
 }

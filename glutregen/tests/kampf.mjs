@@ -1,6 +1,6 @@
 // Ein ganzer Kampf mit echten Fingern: hacken, schießen, Beute, Implantat, Tod. node tests/kampf.mjs <bilderordner>
-import { createRequire } from 'node:module'; import { server } from './server.mjs'; import assert from 'node:assert/strict';
-const { chromium, devices } = createRequire('/')('playwright'), ziel = process.argv[2] || '.';
+import { createRequire } from 'node:module'; import { server } from './server.mjs'; import { tmpdir } from 'node:os'; import assert from 'node:assert/strict';
+const { chromium, devices } = createRequire('/')('playwright'), ziel = process.argv[2] || tmpdir();
 const srv = await server();
 const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 try { for (const g of ['Pixel 7 landscape', 'Pixel 7']) {

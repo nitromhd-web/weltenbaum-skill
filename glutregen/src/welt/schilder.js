@@ -17,7 +17,7 @@ export function schilderBild() {
   const c = document.createElement('canvas'); c.width = 2048; c.height = 1024;
   const g = c.getContext('2d'); g.fillStyle = '#050708'; g.fillRect(0, 0, 2048, 1024);
   g.textAlign = 'center'; g.textBaseline = 'middle';
-  const schrift = (px) => `800 ${px}px "Arial Narrow","Roboto Condensed","Liberation Sans Narrow",Arial,sans-serif`;
+  const schrift = (px) => `800 ${px}px "Big Shoulders Display","Arial Narrow","Roboto Condensed","Liberation Sans Narrow",Arial,sans-serif`;
   const feld = (x, y, w, h, i, malen) => {
     const f = FARBEN[i % FARBEN.length], voll = i % 3 === 0;
     g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
@@ -26,7 +26,7 @@ export function schilderBild() {
     malen(); g.restore();
   };
   BREIT.forEach((t, i) => { const x = (i % 2) * 512, y = (i >> 1) * 128;
-    feld(x, y, 512, 128, i, () => { g.font = schrift(76); zeichen(g, i, x + 62, y + 64, 60); g.fillText(t, x + 295, y + 68, 375); }); });
+    feld(x, y, 512, 128, i, () => { g.font = schrift(92); zeichen(g, i, x + 62, y + 64, 60); g.fillText(t, x + 295, y + 68, 375); }); });
   HOCH.forEach((t, i) => { const x = 1024 + (i % 8) * 128, y = (i >> 3) * 512;
     feld(x, y, 128, 512, i + 1, () => { zeichen(g, i + 1, x + 64, y + 66, 66); const n = t.length, s = Math.min(84, 370 / n); g.font = schrift(s);
       [...t].forEach((b, k) => g.fillText(b, x + 64, y + 128 + (k + .5) * 368 / n)); }); });

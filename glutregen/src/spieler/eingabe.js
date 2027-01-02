@@ -1,6 +1,6 @@
 // Finger, Maus und Tastatur. Links laufen, rechts umsehen.
 export const EIN = { x: 0, y: 0, dreh: 0, neig: 0, renn: false };
-export const KNOPF = { feuer: false, zielen: false, zielt: false, hack: false, touch: false };
+export const KNOPF = { feuer: false, schub: false, zielen: false, zielt: false, hack: false, touch: false };
 // Knopf, der beim Halten auch das Umsehen weiterführt, damit ein Daumen reicht
 export function taste(el, name, tipp, schalter) { let id = null, x = 0, y = 0;
   el.addEventListener('pointerdown', (e) => { if (id !== null) return; e.preventDefault(); id = e.pointerId; el.setPointerCapture?.(id); x = e.clientX; y = e.clientY; KNOPF.touch = e.pointerType !== 'mouse'; el.classList.add('druck'); if (schalter) { KNOPF[name] = !KNOPF[name]; el.classList.toggle('an', KNOPF[name]); } else if (name) KNOPF[name] = true; else tipp(); });
